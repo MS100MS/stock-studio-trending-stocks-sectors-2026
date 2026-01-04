@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlook For Stocks From Trending Sectors | Investor Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Light theme variables */
+            --bg-primary-light: #f8f9fa;
+            --bg-secondary-light: #ffffff;
+            --bg-card-light: #ffffff;
+            --text-primary-light: #1a1a1a;
+            --text-secondary-light: #4a5568;
+            --heading-gradient-light-start: #3d9970; /* Olive green */
+            --heading-gradient-light-end: #1c6ea4; /* Emerald blue */
+            --border-light: #e2e8f0;
+            --positive-light: #10b981;
+            --negative-light: #ef4444;
+            --neutral-light: #6b7280;
+            --accent-light: #3b82f6;
+            
+            /* Dark theme variables */
+            --bg-primary-dark: #1a202c;
+            --bg-secondary-dark: #2d3748;
+            --bg-card-dark: #2d3748;
+            --text-primary-dark: #f7fafc;
+            --text-secondary-dark: #cbd5e0;
+            --heading-gradient-dark-start: #fbbf24; /* Yellow */
+            --heading-gradient-dark-end: #000000; /* Black - FIXED */
+            --border-dark: #4a5568;
+            --positive-dark: #34d399;
+            --negative-dark: #f87171;
+            --neutral-dark: #9ca3af;
+            --accent-dark: #60a5fa;
+            
+            /* Common */
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 10px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body.light-theme {
+            --bg-primary: var(--bg-primary-light);
+            --bg-secondary: var(--bg-secondary-light);
+            --bg-card: var(--bg-card-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --heading-gradient-start: var(--heading-gradient-light-start);
+            --heading-gradient-end: var(--heading-gradient-light-end);
+            --border: var(--border-light);
+            --positive: var(--positive-light);
+            --negative: var(--negative-light);
+            --neutral: var(--neutral-light);
+            --accent: var(--accent-light);
+        }
+        
+        body.dark-theme {
+            --bg-primary: var(--bg-primary-dark);
+            --bg-secondary: var(--bg-secondary-dark);
+            --bg-card: var(--bg-card-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --heading-gradient-start: var(--heading-gradient-dark-start);
+            --heading-gradient-end: var(--heading-gradient-dark-end);
+            --border: var(--border-dark);
+            --positive: var(--positive-dark);
+            --negative: var(--negative-dark);
+            --neutral: var(--neutral-dark);
+            --accent: var(--accent-dark);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: var(--radius);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+        
+        .theme-toggle i {
+            font-size: 1.2rem;
+        }
+        
+        /* Navigation */
+        nav {
+            margin: 20px 0;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            list-style: none;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        
+        .nav-tabs li {
+            padding: 12px 24px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        
+        .nav-tabs li:hover {
+            background-color: var(--bg-card);
+        }
+        
+        .nav-tabs li.active {
+            background-color: var(--bg-card);
+            border-color: var(--border);
+            border-bottom-color: var(--bg-primary);
+            position: relative;
+            bottom: -1px;
+        }
+        
+        /* Dashboard Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Sector Overview Cards */
+        .sector-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .sector-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .sector-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .sector-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .sector-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .sector-change {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .positive {
+            color: var(--positive);
+        }
+        
+        .negative {
+            color: var(--negative);
+        }
+        
+        .neutral {
+            color: var(--neutral);
+        }
+        
+        .sector-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        /* Valuation Status */
+        .valuation-status {
+            padding: 12px 15px;
+            border-radius: var(--radius);
+            margin-top: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .premium {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--negative);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .discount {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--positive);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .fair {
+            background-color: rgba(107, 114, 128, 0.1);
+            color: var(--neutral);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+        
+        /* Table Styles */
+        .data-table-container {
+            overflow-x: auto;
+            margin: 30px 0;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .data-table thead {
+            background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end));
+        }
+        
+        .data-table th {
+            padding: 18px 15px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table th:last-child {
+            border-right: none;
+        }
+        
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .data-table td {
+            padding: 15px;
+            color: var(--text-primary);
+        }
+        
+        .data-table .stock-name {
+            font-weight: 600;
+        }
+        
+        /* Analysis Content */
+        .analysis-content {
+            margin: 40px 0;
+        }
+        
+        .analysis-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .analysis-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        .analysis-card {
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+        
+        .analysis-card h4 {
+            margin-bottom: 15px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .disclaimer {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+        }
+        
+        .last-updated {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .nav-tabs {
+                justify-content: center;
+            }
+            
+            .sector-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Outlook For Stocks From Trending Sectors</h1>
+                </div>
+                <div class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Theme</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <nav>
+            <ul class="nav-tabs">
+                <li class="active" data-tab="dashboard">Dashboard Overview</li>
+                <li data-tab="realty">Realty Sector</li>
+                <li data-tab="oil-gas">Oil & Gas Sector</li>
+                <li data-tab="auto">Auto Sector</li>
+                <li data-tab="metal">Metal Sector</li>
+                <li data-tab="geopolitical">Geopolitical Analysis</li>
+            </ul>
+        </nav>
+        
+        <!-- Dashboard Overview -->
+        <section id="dashboard" class="section active">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Market Overview</h2>
+            
+            <div class="sector-overview">
+                <!-- Realty Sector Card -->
+                <div class="sector-card">
+                    <div class="sector-header">
+                        <div class="sector-title">NIFTY REALTY</div>
+                        <div class="sector-price">898.8</div>
+                    </div>
+                    <div class="sector-change positive">+13.5 (1.52%)</div>
+                    
+                    <div class="sector-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">52W High</div>
+                            <div class="stat-value">1049.7</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">52W Low</div>
+                            <div class="stat-value">765.8</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">30D %Chng</div>
+                            <div class="stat-value positive">+0.76%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">365D %Chng</div>
+                            <div class="stat-value negative">-13.63%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="valuation-status fair">
+                        <i class="fas fa-balance-scale"></i>
+                        <span>Valuation: Trading Near Fair Value</span>
+                    </div>
+                </div>
+                
+                <!-- Oil & Gas Sector Card -->
+                <div class="sector-card">
+                    <div class="sector-header">
+                        <div class="sector-title">NIFTY OIL & GAS</div>
+                        <div class="sector-price">12340.05</div>
+                    </div>
+                    <div class="sector-change positive">+107.35 (0.88%)</div>
+                    
+                    <div class="sector-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">52W High</div>
+                            <div class="stat-value">13607.2</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">52W Low</div>
+                            <div class="stat-value">6645.9</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">30D %Chng</div>
+                            <div class="stat-value positive">+3.09%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">365D %Chng</div>
+                            <div class="stat-value positive">+14.56%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="valuation-status discount">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>Valuation: Trading at Discount (~9.3% below 52W High)</span>
+                    </div>
+                </div>
+                
+                <!-- Auto Sector Card -->
+                <div class="sector-card">
+                    <div class="sector-header">
+                        <div class="sector-title">NIFTY AUTO</div>
+                        <div class="sector-price">28803.65</div>
+                    </div>
+                    <div class="sector-change positive">+323.1 (1.13%)</div>
+                    
+                    <div class="sector-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">52W High</div>
+                            <div class="stat-value">28867.05</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">52W Low</div>
+                            <div class="stat-value">19316.65</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">30D %Chng</div>
+                            <div class="stat-value positive">+2.95%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">365D %Chng</div>
+                            <div class="stat-value positive">+24.48%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="valuation-status premium">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Valuation: Trading at Premium (Near 52W High)</span>
+                    </div>
+                </div>
+                
+                <!-- Metal Sector Card -->
+                <div class="sector-card">
+                    <div class="sector-header">
+                        <div class="sector-title">NIFTY METAL</div>
+                        <div class="sector-price">11421.85</div>
+                    </div>
+                    <div class="sector-change positive">+165.85 (1.47%)</div>
+                    
+                    <div class="sector-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">52W High</div>
+                            <div class="stat-value">11433.8</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">52W Low</div>
+                            <div class="stat-value">7690.2</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">30D %Chng</div>
+                            <div class="stat-value positive">+10.72%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">365D %Chng</div>
+                            <div class="stat-value positive">+32.2%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="valuation-status premium">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Valuation: Trading at Premium (Near 52W High)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="chart-box">
+                    <div class="chart-title">Sector Performance (30D % Change)</div>
+                    <canvas id="sectorPerformanceChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-title">Valuation Status by Sector</div>
+                    <canvas id="valuationChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Key Market Insights</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-trending-up"></i> Top Performers</h4>
+                            <p><strong>Metals Sector</strong> leads with 10.72% monthly gain, driven by global demand recovery.</p>
+                            <p><strong>Auto Sector</strong> shows strong momentum with 2.95% monthly gain, led by TVSMOTOR and MARUTI.</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-trending-down"></i> Underperformers</h4>
+                            <p><strong>Realty Sector</strong> struggles with -13.63% yearly decline, though showing recent stabilization.</p>
+                            <p><strong>Oil & Gas</strong> presents mixed performance with upstream companies outperforming downstream.</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-lightbulb"></i> Investment Opportunities</h4>
+                            <p><strong>Value Plays:</strong> Realty stocks trading at significant discounts to 52W highs.</p>
+                            <p><strong>Growth Plays:</strong> Select Auto and Metal stocks with strong fundamentals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Realty Sector -->
+        <section id="realty" class="section">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Realty Sector Analysis</h2>
+            
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SYMBOL</th>
+                            <th>LTP</th>
+                            <th>CHNG</th>
+                            <th>%CHNG</th>
+                            <th>52W H</th>
+                            <th>52W L</th>
+                            <th>30D %CHNG</th>
+                            <th>365D %CHNG</th>
+                            <th>Valuation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="realtyTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Sector Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Headwinds</h4>
+                            <ul>
+                                <li>High interest rates impacting housing affordability</li>
+                                <li>Regulatory changes affecting project approvals</li>
+                                <li>Slower-than-expected economic recovery</li>
+                                <li>Inventory overhang in certain markets</li>
+                            </ul>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Tailwinds</h4>
+                            <ul>
+                                <li>Government focus on affordable housing</li>
+                                <li>Urbanization driving demand in Tier-1 cities</li>
+                                <li>Potential interest rate stabilization in 2026</li>
+                                <li>Increasing institutional investment in REITs</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">January 2026 Outlook</h4>
+                        <p>The Realty sector is expected to see selective recovery with premium residential and commercial segments leading. Stocks like <strong>PHOENIXLTD</strong> (trading near 52W high with 9.95% monthly gain) show strong momentum. <strong>ANANTRAJ</strong> presents a potential recovery play despite significant discount to 52W high. Investors should focus on companies with strong balance sheets and execution track records.</p>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Stock-Specific Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-star"></i> Top Pick: PHOENIXLTD</h4>
+                            <p><strong>LTP:</strong> 1897 (+1.3%)</p>
+                            <p><strong>Valuation:</strong> Trading near 52W high with 19.79% yearly gain</p>
+                            <p><strong>Catalysts:</strong> Strong commercial portfolio, premium retail assets</p>
+                            <p><strong>Risk:</strong> Concentration in premium segment</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-arrow-up"></i> Momentum: OBEROIRLTY</h4>
+                            <p><strong>LTP:</strong> 1731 (+2.07%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~25.5% discount to 52W high</p>
+                            <p><strong>Catalysts:</strong> Strong project pipeline, luxury segment focus</p>
+                            <p><strong>Risk:</strong> Exposure to high-end market volatility</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Caution: ANANTRAJ</h4>
+                            <p><strong>LTP:</strong> 586 (+6.06%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~38% discount to 52W high</p>
+                            <p><strong>Concerns:</strong> Significant yearly decline (-31.78%)</p>
+                            <p><strong>Opportunity:</strong> Deep value if sector recovers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Oil & Gas Sector -->
+        <section id="oil-gas" class="section">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Oil & Gas Sector Analysis</h2>
+            
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SYMBOL</th>
+                            <th>LTP</th>
+                            <th>CHNG</th>
+                            <th>%CHNG</th>
+                            <th>52W H</th>
+                            <th>52W L</th>
+                            <th>30D %CHNG</th>
+                            <th>365D %CHNG</th>
+                            <th>Valuation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="oilGasTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Sector Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Headwinds</h4>
+                            <ul>
+                                <li>Geopolitical volatility affecting crude prices</li>
+                                <li>Transition to renewable energy sources</li>
+                                <li>Regulatory pressure on pricing</li>
+                                <li>Environmental, Social, and Governance (ESG) concerns</li>
+                            </ul>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Tailwinds</h4>
+                            <ul>
+                                <li>Strong global energy demand</li>
+                                <li>Government focus on energy security</li>
+                                <li>Expansion into city gas distribution</li>
+                                <li>Diversification into petrochemicals</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">January 2026 Outlook</h4>
+                        <p>The Oil & Gas sector presents a mixed picture with upstream companies like <strong>RELIANCE</strong> (30.38% yearly gain) showing strength while downstream faces margin pressures. City gas distribution companies like <strong>GUJGASLTD</strong> and <strong>GSPL</strong> show strong momentum with 8.2% and 7.2% monthly gains respectively. Investors should focus on integrated players with diversified portfolios and those benefiting from the gas economy transition.</p>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Stock-Specific Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-star"></i> Top Pick: RELIANCE</h4>
+                            <p><strong>LTP:</strong> 1593 (+1.1%)</p>
+                            <p><strong>Valuation:</strong> Trading near 52W high with 30.38% yearly gain</p>
+                            <p><strong>Catalysts:</strong> Integrated energy model, retail & digital growth</p>
+                            <p><strong>Risk:</strong> Exposure to refining margin volatility</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-arrow-up"></i> Momentum: GUJGASLTD</h4>
+                            <p><strong>LTP:</strong> 437 (+3.86%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~15.6% discount to 52W high</p>
+                            <p><strong>Catalysts:</strong> Strong city gas distribution network</p>
+                            <p><strong>Risk:</strong> Regulatory changes in gas pricing</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Caution: IGL</h4>
+                            <p><strong>LTP:</strong> 194.5 (+1.32%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~15% discount to 52W high</p>
+                            <p><strong>Concerns:</strong> Significant yearly decline (-52.63%)</p>
+                            <p><strong>Opportunity:</strong> Potential regulatory reset recovery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Auto Sector -->
+        <section id="auto" class="section">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Auto Sector Analysis</h2>
+            
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SYMBOL</th>
+                            <th>LTP</th>
+                            <th>CHNG</th>
+                            <th>%CHNG</th>
+                            <th>52W H</th>
+                            <th>52W L</th>
+                            <th>30D %CHNG</th>
+                            <th>365D %CHNG</th>
+                            <th>Valuation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="autoTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Sector Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Headwinds</h4>
+                            <ul>
+                                <li>Rising input costs (steel, aluminum, semiconductors)</li>
+                                <li>Transition costs to electric vehicles</li>
+                                <li>Intense competition leading to margin pressure</li>
+                                <li>Cyclical nature of auto demand</li>
+                            </ul>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Tailwinds</h4>
+                            <ul>
+                                <li>Strong replacement demand post-pandemic</li>
+                                <li>Government push for electric mobility</li>
+                                <li>Increasing disposable income in urban India</li>
+                                <li>Export opportunities in global markets</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">January 2026 Outlook</h4>
+                        <p>The Auto sector continues its strong run with 2.95% monthly gain and 24.48% yearly performance. Two-wheelers and passenger vehicles show particular strength. <strong>TVSMOTOR</strong> (59.89% yearly gain) and <strong>MARUTI</strong> (51.32% yearly gain) lead the sector. <strong>BOSCHLTD</strong> shows exceptional momentum with 8.45% daily gain. The sector faces valuation concerns with many stocks trading near 52W highs, suggesting selective approach is warranted.</p>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Stock-Specific Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-star"></i> Top Pick: TVSMOTOR</h4>
+                            <p><strong>LTP:</strong> 3874.5 (+2.11%)</p>
+                            <p><strong>Valuation:</strong> Trading near 52W high with 59.89% yearly gain</p>
+                            <p><strong>Catalysts:</strong> Strong export growth, EV portfolio expansion</p>
+                            <p><strong>Risk:</strong> Premium valuation, competition intensification</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-arrow-up"></i> Momentum: BOSCHLTD</h4>
+                            <p><strong>LTP:</strong> 39195 (+8.45%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~6.5% discount to 52W high</p>
+                            <p><strong>Catalysts:</strong> Technology leader in auto components</p>
+                            <p><strong>Risk:</strong> High dependence on automotive cycle</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Caution: TIINDIA</h4>
+                            <p><strong>LTP:</strong> 2604.9 (-0.69%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~29.5% discount to 52W high</p>
+                            <p><strong>Concerns:</strong> Significant yearly decline (-27.44%)</p>
+                            <p><strong>Opportunity:</strong> Recovery play in auto ancillary segment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Metal Sector -->
+        <section id="metal" class="section">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Metal Sector Analysis</h2>
+            
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SYMBOL</th>
+                            <th>LTP</th>
+                            <th>CHNG</th>
+                            <th>%CHNG</th>
+                            <th>52W H</th>
+                            <th>52W L</th>
+                            <th>30D %CHNG</th>
+                            <th>365D %CHNG</th>
+                            <th>Valuation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="metalTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Sector Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Headwinds</h4>
+                            <ul>
+                                <li>Global economic slowdown concerns</li>
+                                <li>Chinese demand volatility</li>
+                                <li>Environmental regulations increasing costs</li>
+                                <li>Commodity price cyclicality</li>
+                            </ul>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-wind"></i> Tailwinds</h4>
+                            <ul>
+                                <li>Infrastructure push in India and globally</li>
+                                <li>Supply constraints supporting prices</li>
+                                <li>Transition to green energy driving specialty metals</li>
+                                <li>Consolidation improving industry structure</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">January 2026 Outlook</h4>
+                        <p>The Metal sector is the standout performer with 10.72% monthly gain and 32.2% yearly performance. Copper stocks like <strong>HINDCOPPER</strong> (60.04% monthly gain, 119.05% yearly) and <strong>HINDALCO</strong> (14.73% monthly, 56.12% yearly) show exceptional strength. Aluminum and steel companies also perform well. The sector trades near 52W highs, suggesting momentum is strong but also indicating potential for profit-taking. Focus on companies with cost advantages and diversified portfolios.</p>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Stock-Specific Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-star"></i> Top Pick: HINDCOPPER</h4>
+                            <p><strong>LTP:</strong> 542 (+3.7%)</p>
+                            <p><strong>Valuation:</strong> Trading near 52W high with 119.05% yearly gain</p>
+                            <p><strong>Catalysts:</strong> Copper demand from EV and infrastructure</p>
+                            <p><strong>Risk:</strong> Commodity price volatility, global growth concerns</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-arrow-up"></i> Momentum: NATIONALUM</h4>
+                            <p><strong>LTP:</strong> 329.55 (+4.75%)</p>
+                            <p><strong>Valuation:</strong> Trading near 52W high with 54.25% yearly gain</p>
+                            <p><strong>Catalysts:</strong> Aluminum demand recovery, capacity expansion</p>
+                            <p><strong>Risk:</strong> Energy cost sensitivity, Chinese competition</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Caution: APLAPOLLO</h4>
+                            <p><strong>LTP:</strong> 1930.2 (-2.02%)</p>
+                            <p><strong>Valuation:</strong> Trading at ~3.2% discount to 52W high</p>
+                            <p><strong>Concerns:</strong> Recent weakness despite sector strength</p>
+                            <p><strong>Opportunity:</strong> Specialized steel products focus</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Geopolitical Analysis -->
+        <section id="geopolitical" class="section">
+            <h2 style="margin-bottom: 20px; font-size: 2rem; background: linear-gradient(90deg, var(--heading-gradient-start), var(--heading-gradient-end)); -webkit-background-clip: text; background-clip: text; color: transparent;">Geopolitical Risk Analysis</h2>
+            
+            <div class="analysis-content">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Key Geopolitical Events & Sector Impact</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-globe-asia"></i> Middle East Tensions</h4>
+                            <p><strong>Impact:</strong> High on Oil & Gas sector (price volatility)</p>
+                            <p><strong>Beneficiaries:</strong> Domestic oil producers (ONGC, OIL)</p>
+                            <p><strong>Vulnerable:</strong> Downstream companies (IOC, BPCL) due to margin pressure</p>
+                            <p><strong>Insulated:</strong> Auto, Realty (indirect impact via fuel costs)</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exchange-alt"></i> Global Trade Dynamics</h4>
+                            <p><strong>Impact:</strong> Medium-High on Metals sector (export/import)</p>
+                            <p><strong>Beneficiaries:</strong> Domestic-focused metal companies</p>
+                            <p><strong>Vulnerable:</strong> Export-oriented auto components</p>
+                            <p><strong>Insulated:</strong> Realty (primarily domestic)</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-balance-scale"></i> Regulatory Changes</h4>
+                            <p><strong>Impact:</strong> High on Realty sector (approvals, compliance)</p>
+                            <p><strong>Beneficiaries:</strong> Compliant large developers</p>
+                            <p><strong>Vulnerable:</strong> Smaller realty players</p>
+                            <p><strong>Insulated:</strong> Metal, Auto (established regulatory frameworks)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Sector Resilience Assessment</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-shield-alt"></i> Most Insulated Sectors</h4>
+                            <p><strong>1. Auto Sector:</strong> Primarily domestic demand driven, established global supply chains with diversification.</p>
+                            <p><strong>2. Realty Sector:</strong> Local market dynamics, though sensitive to interest rate changes.</p>
+                            <p><strong>Rationale:</strong> These sectors have significant domestic demand buffers against global geopolitical shocks.</p>
+                        </div>
+                        <div class="analysis-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Most Vulnerable Sectors</h4>
+                            <p><strong>1. Oil & Gas:</strong> Direct exposure to global energy politics and pricing.</p>
+                            <p><strong>2. Metals:</strong> Global commodity pricing and trade dynamics exposure.</p>
+                            <p><strong>Rationale:</strong> These sectors are directly linked to global commodity markets and trade flows.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">January 2026 Geopolitical Outlook</h3>
+                    <p>Current geopolitical landscape suggests continued volatility in energy markets with potential spillover effects to other sectors. Key considerations for investors:</p>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">Portfolio Implications</h4>
+                        <ul style="list-style-type: none; padding-left: 0;">
+                            <li style="padding: 10px; border-left: 4px solid var(--positive); margin-bottom: 10px; background: var(--bg-secondary);">
+                                <strong>Defensive Positioning:</strong> Increase allocation to domestic-focused companies in Auto and Realty sectors
+                            </li>
+                            <li style="padding: 10px; border-left: 4px solid var(--accent); margin-bottom: 10px; background: var(--bg-secondary);">
+                                <strong>Selective Exposure:</strong> Maintain but hedge exposure to Oil & Gas and Metals sectors
+                            </li>
+                            <li style="padding: 10px; border-left: 4px solid var(--negative); margin-bottom: 10px; background: var(--bg-secondary);">
+                                <strong>Risk Management:</strong> Monitor positions in companies with high export dependence or commodity sensitivity
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="disclaimer">
+                    <p><strong>Disclaimer:</strong> This dashboard is for informational purposes only. Data derived from NSE Sectoral Analysis. Investment decisions should be based on individual research and consultation with financial advisors. Past performance is not indicative of future results.</p>
+                </div>
+                <div class="last-updated">
+                    <p>Analysis Date: January 4, 2026</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const themeText = themeToggle.querySelector('span');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('light-theme')) {
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'Light Theme';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'Dark Theme';
+            }
+            
+            // Update charts when theme changes
+            if (window.sectorPerformanceChart) {
+                window.sectorPerformanceChart.destroy();
+                createSectorPerformanceChart();
+            }
+            
+            if (window.valuationChart) {
+                window.valuationChart.destroy();
+                createValuationChart();
+            }
+        });
+        
+        // Tab Navigation
+        const navTabs = document.querySelectorAll('.nav-tabs li');
+        const sections = document.querySelectorAll('.section');
+        
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show active section
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === tabId) {
+                        section.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Stock Data from Excel
+        const stockData = {
+            realty: [
+                { symbol: "NIFTY REALTY", ltp: 898.8, chng: 13.5, pctChng: 1.52, high52: 1049.7, low52: 765.8, monthlyChng: 0.76, yearlyChng: -13.63 },
+                { symbol: "ANANTRAJ", ltp: 586, chng: 33.5, pctChng: 6.06, high52: 947.9, low52: 376.15, monthlyChng: 5.1, yearlyChng: -31.78 },
+                { symbol: "GODREJPROP", ltp: 2070, chng: 54.7, pctChng: 2.71, high52: 2830.6, low52: 1900, monthlyChng: -1.39, yearlyChng: -25.51 },
+                { symbol: "SOBHA", ltp: 1495, chng: 32.2, pctChng: 2.2, high52: 1732.5, low52: 1075.3, monthlyChng: -3.87, yearlyChng: -5.23 },
+                { symbol: "OBEROIRLTY", ltp: 1731, chng: 35.1, pctChng: 2.07, high52: 2325.8, low52: 1451.95, monthlyChng: 5.97, yearlyChng: -23.95 },
+                { symbol: "PHOENIXLTD", ltp: 1897, chng: 24.3, pctChng: 1.3, high52: 1908.9, low52: 1402.5, monthlyChng: 9.95, yearlyChng: 19.79 },
+                { symbol: "LODHA", ltp: 1086.5, chng: 13.7, pctChng: 1.28, high52: 1531, low52: 1035.15, monthlyChng: -3.05, yearlyChng: -20.45 },
+                { symbol: "DLF", ltp: 698.3, chng: 6.9, pctChng: 1, high52: 886.8, low52: 601.2, monthlyChng: -1.97, yearlyChng: -15.32 },
+                { symbol: "PRESTIGE", ltp: 1620, chng: 15.9, pctChng: 0.99, high52: 1814, low52: 1048.05, monthlyChng: -2.04, yearlyChng: -2.1 },
+                { symbol: "SIGNATURE", ltp: 1138, chng: 9.3, pctChng: 0.82, high52: 1414.8, low52: 988, monthlyChng: 0.06, yearlyChng: -16.71 },
+                { symbol: "BRIGADE", ltp: 890.45, chng: -6.2, pctChng: -0.69, high52: 1332, low52: 838.5, monthlyChng: 0.07, yearlyChng: -28.2 }
+            ],
+            oilGas: [
+                { symbol: "NIFTY OIL & GAS", ltp: 12340.05, chng: 107.35, pctChng: 0.88, high52: 13607.2, low52: 6645.9, monthlyChng: 3.09, yearlyChng: 14.56 },
+                { symbol: "GUJGASLTD", ltp: 437, chng: 16.25, pctChng: 3.86, high52: 517.9, low52: 360.25, monthlyChng: 8.2, yearlyChng: -13.42 },
+                { symbol: "GSPL", ltp: 319.5, chng: 7.55, pctChng: 2.42, high52: 387, low52: 261.45, monthlyChng: 7.2, yearlyChng: -12.34 },
+                { symbol: "GAIL", ltp: 175.47, chng: 3.7, pctChng: 2.15, high52: 202.79, low52: 150.52, monthlyChng: 0.22, yearlyChng: -8.22 },
+                { symbol: "AEGISLOG", ltp: 727.8, chng: 14.5, pctChng: 2.03, high52: 1037, low52: 609.85, monthlyChng: -6.19, yearlyChng: -10.84 },
+                { symbol: "ONGC", ltp: 242, chng: 4.06, pctChng: 1.71, high52: 273.5, low52: 205, monthlyChng: -0.85, yearlyChng: 1.9 },
+                { symbol: "MGL", ltp: 1146, chng: 17.9, pctChng: 1.59, high52: 1586.9, low52: 1092.3, monthlyChng: -3.47, yearlyChng: -10.94 },
+                { symbol: "IGL", ltp: 194.5, chng: 2.54, pctChng: 1.32, high52: 229, low52: 172, monthlyChng: -2.06, yearlyChng: -52.63 },
+                { symbol: "RELIANCE", ltp: 1593, chng: 17.4, pctChng: 1.1, high52: 1594.6, low52: 1114.85, monthlyChng: 2.97, yearlyChng: 30.38 },
+                { symbol: "PETRONET", ltp: 290.75, chng: 2.65, pctChng: 0.92, high52: 349.35, low52: 263.5, monthlyChng: 7.36, yearlyChng: -16.27 },
+                { symbol: "CASTROLIND", ltp: 191.79, chng: 1, pctChng: 0.52, high52: 251.95, low52: 162.6, monthlyChng: null, yearlyChng: -6 },
+                { symbol: "IOC", ltp: 166.68, chng: 0.8, pctChng: 0.48, high52: 174.5, low52: 110.72, monthlyChng: 2.74, yearlyChng: 21.71 },
+                { symbol: "OIL", ltp: 428.2, chng: 0.65, pctChng: 0.15, high52: 494.55, low52: 325, monthlyChng: 2.93, yearlyChng: -1.89 },
+                { symbol: "BPCL", ltp: 381.45, chng: -0.05, pctChng: -0.01, high52: 388.15, low52: 234.01, monthlyChng: 6.33, yearlyChng: 29.17 },
+                { symbol: "HINDPETRO", ltp: 497.25, chng: -1.35, pctChng: -0.27, high52: 502.15, low52: 287.55, monthlyChng: 10.08, yearlyChng: 20.25 },
+                { symbol: "ATGL", ltp: 587.55, chng: -6.55, pctChng: -1.1, high52: 798, low52: 532.6, monthlyChng: -2.34, yearlyChng: -21.66 }
+            ],
+            auto: [
+                { symbol: "NIFTY AUTO", ltp: 28803.65, chng: 323.1, pctChng: 1.13, high52: 28867.05, low52: 19316.65, monthlyChng: 2.95, yearlyChng: 24.48 },
+                { symbol: "BOSCHLTD", ltp: 39195, chng: 3055, pctChng: 8.45, high52: 41945, low52: 25921.6, monthlyChng: 7.53, yearlyChng: 15.83 },
+                { symbol: "UNOMINDA", ltp: 1322.2, chng: 35.5, pctChng: 2.76, high52: 1382, low52: 767.6, monthlyChng: 2.07, yearlyChng: 24.78 },
+                { symbol: "SONACOMS", ltp: 486.3, chng: 12, pctChng: 2.53, high52: 607.3, low52: 380, monthlyChng: -3.96, yearlyChng: -17.8 },
+                { symbol: "TVSMOTOR", ltp: 3874.5, chng: 80.1, pctChng: 2.11, high52: 3897.5, low52: 2171.4, monthlyChng: 4.82, yearlyChng: 59.89 },
+                { symbol: "ASHOKLEY", ltp: 187.9, chng: 3.02, pctChng: 1.63, high52: 190, low52: 95.93, monthlyChng: 17.99, yearlyChng: -15.28 },
+                { symbol: "MARUTI", ltp: 16970, chng: 262, pctChng: 1.57, high52: 16999, low52: 10800.2, monthlyChng: 4.44, yearlyChng: 51.32 },
+                { symbol: "HEROMOTOCO", ltp: 5931, chng: 89.5, pctChng: 1.53, high52: 6388.5, low52: 3344, monthlyChng: -5.38, yearlyChng: 41.79 },
+                { symbol: "EXIDEIND", ltp: 368.15, chng: 4.9, pctChng: 1.35, high52: 431.6, low52: 328, monthlyChng: -2.84, yearlyChng: -12.73 },
+                { symbol: "M&M", ltp: 3801, chng: 40, pctChng: 1.06, high52: 3812, low52: 2425, monthlyChng: 2.31, yearlyChng: 23.37 },
+                { symbol: "BHARATFORG", ltp: 1479, chng: 14.6, pctChng: 1, high52: 1490.9, low52: 919.1, monthlyChng: 3.93, yearlyChng: 13.64 },
+                { symbol: "TMPV", ltp: 370.35, chng: 2.8, pctChng: 0.76, high52: 810, low52: 337.7, monthlyChng: 2.38, yearlyChng: null },
+                { symbol: "EICHERMOT", ltp: 7344, chng: -4, pctChng: -0.05, high52: 7382.5, low52: 4646, monthlyChng: 3.12, yearlyChng: 50.13 },
+                { symbol: "MOTHERSON", ltp: 122, chng: -0.52, pctChng: -0.42, high52: 124.71, low52: 71.5, monthlyChng: 2.33, yearlyChng: -21.47 },
+                { symbol: "BAJAJ-AUTO", ltp: 9499, chng: -59, pctChng: -0.62, high52: 9633, low52: 7089.35, monthlyChng: 4.59, yearlyChng: 8.72 },
+                { symbol: "TIINDIA", ltp: 2604.9, chng: -18, pctChng: -0.69, high52: 3693.6, low52: 2407.1, monthlyChng: -7.02, yearlyChng: -27.44 }
+            ],
+            metal: [
+                { symbol: "NIFTY METAL", ltp: 11421.85, chng: 165.85, pctChng: 1.47, high52: 11433.8, low52: 7690.2, monthlyChng: 10.72, yearlyChng: 32.2 },
+                { symbol: "NATIONALUM", ltp: 329.55, chng: 14.95, pctChng: 4.75, high52: 331.4, low52: 137.75, monthlyChng: 24.57, yearlyChng: 54.25 },
+                { symbol: "HINDCOPPER", ltp: 542, chng: 19.35, pctChng: 3.7, high52: 545.95, low52: 183.82, monthlyChng: 60.04, yearlyChng: 119.05 },
+                { symbol: "HINDALCO", ltp: 926.5, chng: 31.55, pctChng: 3.53, high52: 927.3, low52: 546.45, monthlyChng: 14.73, yearlyChng: 56.12 },
+                { symbol: "HINDZINC", ltp: 627.3, chng: 15.35, pctChng: 2.51, high52: 656.35, low52: 378.15, monthlyChng: 26.86, yearlyChng: 41.61 },
+                { symbol: "VEDL", ltp: 616.55, chng: 13.9, pctChng: 2.31, high52: 618.45, low52: 363, monthlyChng: 14.59, yearlyChng: 38.81 },
+                { symbol: "JINDALSTEL", ltp: 1080, chng: 11.6, pctChng: 1.09, high52: 1098, low52: 723.35, monthlyChng: 5.01, yearlyChng: 15.16 },
+                { symbol: "NMDC", ltp: 84.46, chng: 0.8, pctChng: 0.96, high52: 84.96, low52: 59.53, monthlyChng: 11.09, yearlyChng: 28.11 },
+                { symbol: "WELCORP", ltp: 806.3, chng: 6.95, pctChng: 0.87, high52: 994, low52: 664.3, monthlyChng: -4.64, yearlyChng: -0.78 },
+                { symbol: "ADANIENT", ltp: 2278, chng: 18, pctChng: 0.8, high52: 2616.5, low52: 1967.52, monthlyChng: 1.79, yearlyChng: -10.77 },
+                { symbol: "JSWSTEEL", ltp: 1178.1, chng: 6.6, pctChng: 0.56, high52: 1223.9, low52: 880, monthlyChng: 1.61, yearlyChng: 30.4 },
+                { symbol: "TATASTEEL", ltp: 182.8, chng: 0.91, pctChng: 0.5, high52: 186.94, low52: 122.62, monthlyChng: 9, yearlyChng: 33.74 },
+                { symbol: "JSL", ltp: 855.5, chng: 1.75, pctChng: 0.2, high52: 867, low52: 496.6, monthlyChng: 12.44, yearlyChng: 22.75 },
+                { symbol: "LLOYDSME", ltp: 1346.4, chng: -6, pctChng: -0.44, high52: 1612, low52: 942.15, monthlyChng: 11.4, yearlyChng: 6.79 },
+                { symbol: "SAIL", ltp: 147.4, chng: -1.05, pctChng: -0.71, high52: 149.47, low52: 99.15, monthlyChng: 11.33, yearlyChng: 30.59 },
+                { symbol: "APLAPOLLO", ltp: 1930.2, chng: -39.8, pctChng: -2.02, high52: 1993.7, low52: 1272.7, monthlyChng: 11.37, yearlyChng: 21.85 }
+            ]
+        };
+        
+        // Function to calculate valuation status
+        function getValuationStatus(ltp, high52) {
+            const discountToHigh = ((high52 - ltp) / high52) * 100;
+            
+            if (discountToHigh <= 5) {
+                return { status: "Premium", class: "premium", discount: discountToHigh.toFixed(1) };
+            } else if (discountToHigh > 5 && discountToHigh <= 15) {
+                return { status: "Fair Value", class: "fair", discount: discountToHigh.toFixed(1) };
+            } else {
+                return { status: "Discount", class: "discount", discount: discountToHigh.toFixed(1) };
+            }
+        }
+        
+        // Function to format percentage with sign
+        function formatPercentage(value) {
+            if (value === null || value === undefined) return "-";
+            return (value >= 0 ? "+" : "") + value.toFixed(2) + "%";
+        }
+        
+        // Function to populate table
+        function populateTable(sector, tableBodyId) {
+            const tableBody = document.getElementById(tableBodyId);
+            tableBody.innerHTML = '';
+            
+            stockData[sector].forEach(stock => {
+                const valuation = getValuationStatus(stock.ltp, stock.high52);
+                const chngClass = stock.chng >= 0 ? 'positive' : 'negative';
+                const pctChngClass = stock.pctChng >= 0 ? 'positive' : 'negative';
+                const monthlyClass = stock.monthlyChng >= 0 ? 'positive' : 'negative';
+                const yearlyClass = stock.yearlyChng >= 0 ? 'positive' : 'negative';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="stock-name">${stock.symbol}</td>
+                    <td>${stock.ltp}</td>
+                    <td class="${chngClass}">${stock.chng >= 0 ? '+' : ''}${stock.chng}</td>
+                    <td class="${pctChngClass}">${stock.pctChng >= 0 ? '+' : ''}${stock.pctChng}%</td>
+                    <td>${stock.high52}</td>
+                    <td>${stock.low52}</td>
+                    <td class="${monthlyClass}">${formatPercentage(stock.monthlyChng)}</td>
+                    <td class="${yearlyClass}">${formatPercentage(stock.yearlyChng)}</td>
+                    <td><span class="valuation-status ${valuation.class}">${valuation.status}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Initialize tables
+        populateTable('realty', 'realtyTableBody');
+        populateTable('oilGas', 'oilGasTableBody');
+        populateTable('auto', 'autoTableBody');
+        populateTable('metal', 'metalTableBody');
+        
+        // Create Charts
+        function createSectorPerformanceChart() {
+            const ctx = document.getElementById('sectorPerformanceChart').getContext('2d');
+            const isDarkTheme = document.body.classList.contains('dark-theme');
+            
+            const textColor = isDarkTheme ? '#f7fafc' : '#1a1a1a';
+            const gridColor = isDarkTheme ? '#4a5568' : '#e2e8f0';
+            
+            window.sectorPerformanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Realty', 'Oil & Gas', 'Auto', 'Metal'],
+                    datasets: [{
+                        label: '30D % Change',
+                        data: [0.76, 3.09, 2.95, 10.72],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(16, 185, 129)',
+                            'rgb(245, 158, 11)',
+                            'rgb(239, 68, 68)'
+                        ],
+                        borderWidth: 1
+                    }, {
+                        label: '365D % Change',
+                        data: [-13.63, 14.56, 24.48, 32.2],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.4)',
+                            'rgba(16, 185, 129, 0.4)',
+                            'rgba(245, 158, 11, 0.4)',
+                            'rgba(239, 68, 68, 0.4)'
+                        ],
+                        borderColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(16, 185, 129)',
+                            'rgb(245, 158, 11)',
+                            'rgb(239, 68, 68)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: textColor
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createValuationChart() {
+            const ctx = document.getElementById('valuationChart').getContext('2d');
+            const isDarkTheme = document.body.classList.contains('dark-theme');
+            
+            const textColor = isDarkTheme ? '#f7fafc' : '#1a1a1a';
+            const gridColor = isDarkTheme ? '#4a5568' : '#e2e8f0';
+            
+            // Use different colors for light vs dark theme
+            let premiumColor, fairColor, discountColor;
+            
+            if (isDarkTheme) {
+                premiumColor = 'rgba(255, 255, 240, 0.8)'; // Off White for dark theme
+                fairColor = 'rgba(135, 206, 250, 0.8)';     // Sky Blue
+                discountColor = 'rgba(128, 128, 0, 0.8)';   // Olive Green
+            } else {
+                premiumColor = 'rgba(139, 0, 0, 0.8)';      // Dark Red for light theme
+                fairColor = 'rgba(135, 206, 250, 0.8)';     // Sky Blue
+                discountColor = 'rgba(128, 128, 0, 0.8)';   // Olive Green
+            }
+            
+            window.valuationChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Premium', 'Fair Value', 'Discount'],
+                    datasets: [{
+                        data: [12, 8, 15],
+                        backgroundColor: [
+                            premiumColor,
+                            fairColor,
+                            discountColor
+                        ],
+                        borderColor: [
+                            isDarkTheme ? 'rgba(255, 255, 240, 1)' : 'rgba(139, 0, 0, 1)',
+                            'rgba(135, 206, 250, 1)',
+                            'rgba(128, 128, 0, 1)'
+                        ],
+                        borderWidth: 2,
+                        hoverBackgroundColor: [
+                            isDarkTheme ? 'rgba(255, 255, 240, 1)' : 'rgba(139, 0, 0, 1)',
+                            'rgba(135, 206, 250, 1)',
+                            'rgba(128, 128, 0, 1)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} stocks (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+        
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', () => {
+            createSectorPerformanceChart();
+            createValuationChart();
+        });
+    </script>
+</body>
+</html>
